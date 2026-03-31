@@ -8,8 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class ProfilesController extends Controller
 {
-    public function myProfile(Request $request){
-        $profile = User::where('id', $request->id)->first();
+    public function myProfile($id){
+        if (Auth::id() !== (int) $id && Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+        $profile = User::findOrFail($id);
 
         if(Auth::user()->role == 'admin'){
             return view('Profile.profile_admin', compact('profile'));
@@ -20,18 +23,28 @@ class ProfilesController extends Controller
 
     public function updateProfileView($id)
     {
-    $profile = User::find($id);
-    return view('Profile.profile_admin', compact('profile'));
+        $profile = User::findOrFail($id);
+        return view('Profile.profile_admin', compact('profile'));
     }
 
     public function updateProfileLogic($id, Request $request)
     {
-    $profile = User::find($id);
-    $profile->name = $request->name;
-    $profile->email = $request->email;
-    $profile->save();
+        if (Auth::id() !== (int) $id && Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+        $request->validate([
+            'name' => 'required|min:3',
+            'email' => 'required|email|unique:users,email,' . $id,
+        ]);
 
-    return redirect()->route('Profile.profile_admin', ['id' => $profile->id])->with('success', 'Profile updated successfully!');
+        $profile = User::findOrFail($id);
+        $profile->name = $request->name;
+        $profile->email = $request->email;
+        $profile->save();
+
+        $routeName = Auth::user()->role === 'admin' ? 'profile_admin' : 'profile_customer';
+
+        return redirect()->route($routeName, ['id' => $profile->id])->with('success', 'Profile updated successfully!');
     }
 
 

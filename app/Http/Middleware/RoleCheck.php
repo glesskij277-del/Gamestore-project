@@ -17,10 +17,10 @@ class RoleCheck
      */
     public function handle(Request $request, Closure $next)
     {
-        if(Auth::user()->role == "admin"){
+        if(Auth::check() && Auth::user()->role == "admin"){
             return $next($request);
-        }else{
-            return redirect()->back();
         }
+
+        return redirect()->route('home_guest');
     }
 }

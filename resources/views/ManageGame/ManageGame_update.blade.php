@@ -1,97 +1,78 @@
-@extends('Template.template_manage_game')
+@extends('layouts.store')
 
-@section('title', 'Update Game | GameSlot')
+@section('title', 'Update Game | GameStore')
 
 @section('content')
-    <form action="{{route('manage_game')}}">
-        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-left"></i> Back</button>
-    </form>
-    <br>
-    <h3>Update game</h3>
-    <form action="{{route('manage_game_update_logic', ['id' => $game->id])}}" method="POST" enctype="multipart/form-data">
-        @method('patch')
-        @csrf
+    <div class="mb-6">
+        <a href="{{ route('manage_game') }}" class="btn btn-secondary">Back</a>
+    </div>
 
-        <div class="mb-3">
-            <label for="" class="form-label">Name<span style="color: red">*</label>
-            <input type="text" value="{{ $game->game_name }}" class="form-control @error('game_name') is-invalid @enderror" id="" name="game_name">
-            @error('game_name')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
-        </div>
+    <div class="card p-8">
+        <h2 class="text-2xl font-semibold text-white">Update Game</h2>
+        <form action="{{ route('manage_game_update_logic', ['id' => $game->id]) }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
+            @method('patch')
+            @csrf
 
-        <div class="form-group mb-3">
-            <div class="row">
-                <label for="exampleFormControlFile1">Photo<span style="color: red">*</label>
-                <label for="exampleFormControlFile1" style="margin-bottom: 2px"><p style="font-weight: bold">File Type: .jpg/.jpeg/.png</p></label>
-                <input type="file" class="form-control-file @error('game_image') is-invalid @enderror" id="exampleFormControlFile1" name="game_image">
+            <div>
+                <label class="text-xs text-slate-400">Game Name</label>
+                <input type="text" name="game_name" value="{{ old('game_name', $game->game_name) }}" class="input mt-2 @error('game_name') border-rose-500/60 @enderror">
+                @error('game_name')
+                    <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
             </div>
-            @error('game_image')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
-        </div>
 
-        <div class="mb-3">
-            <label for="" class="form-label">Game Description<span style="color: red">*</label>
-            <div class="form-floating">
-                <textarea name="game_detail" type="long text" class="form-control @error('game_detail') is-invalid @enderror" id="floatingTextarea2" style="height: 200px">{{ $game->game_detail }}</textarea>
+            <div>
+                <label class="text-xs text-slate-400">Description</label>
+                <textarea name="game_detail" class="input mt-2 h-32 @error('game_detail') border-rose-500/60 @enderror">{{ old('game_detail', $game->game_detail) }}</textarea>
+                @error('game_detail')
+                    <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
             </div>
-            @error('game_detail')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
-        </div>
 
-        <div class="mb-3">
-            <label for="" class="form-label">Price<span style="color: red">*</label>
-            <input type="text" value="{{ $game->game_price}}" class="form-control @error('game_price') is-invalid @enderror" id="" name="game_price">
-            @error('game_price')
-                <div class="invalid-feedback">
-                    {{ $message }}
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label class="text-xs text-slate-400">Price</label>
+                    <input type="number" name="game_price" value="{{ old('game_price', $game->game_price) }}" class="input mt-2 @error('game_price') border-rose-500/60 @enderror">
+                    @error('game_price')
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                    @enderror
                 </div>
-            @enderror
-        </div>
+                <div>
+                    <label class="text-xs text-slate-400">PEGI Rating</label>
+                    <select name="game_pegi_rating" class="input mt-2 @error('game_pegi_rating') border-rose-500/60 @enderror">
+                        <option value="">Choose PEGI</option>
+                        @foreach([0,3,7,12,16,18] as $pegi)
+                            <option value="{{ $pegi }}" @if(old('game_pegi_rating', $game->game_pegi_rating) == $pegi) selected @endif>{{ $pegi }}</option>
+                        @endforeach
+                    </select>
+                    @error('game_pegi_rating')
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
 
-        <div class="mb-3">
-            <label for="" class="form-label">Genre<span style="color: red">*</label>
-                <select id="inputState" class="form-select @error('game_genre_id') is-invalid @enderror" name="game_genre_id">
-                    <option>Choose Genre</option>
+            <div>
+                <label class="text-xs text-slate-400">Genre</label>
+                <select name="game_genre_id" class="input mt-2 @error('game_genre_id') border-rose-500/60 @enderror">
+                    <option value="">Choose Genre</option>
                     @foreach($genres as $genre)
-                        <option value="{{ $genre->id }}" @if (old('game_genre_id') == $genre->id) {{'selected'}} @endif>{{ $genre->genre_name }}</option>
+                        <option value="{{ $genre->id }}" @if(old('game_genre_id', $game->game_genre_id) == $genre->id) selected @endif>{{ $genre->genre_name }}</option>
                     @endforeach
                 </select>
-
                 @error('game_genre_id')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                    <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                 @enderror
-        </div>
+            </div>
 
-        <div class="mb-3">
-            <label for="" class="form-label">PEGI Rating<span style="color: red">*</label>
-                <p>Recent PEGI Rating: <span style="font-weight: bold">{{$game->game_pegi_rating}}</span></p>
-                <select id="inputState" class="form-select @error('game_pegi_rating') is-invalid @enderror" name="game_pegi_rating">
-                <option value="">Choose PEGI Rating</option>
-                <option value="0" @if (old('game_pegi_rating') == 0) {{'selected'}} @endif>0</option>
-                <option value="3" @if (old('game_pegi_rating') == 3) {{'selected'}} @endif>3</option>
-                <option value="7" @if (old('game_pegi_rating') == 7) {{'selected'}} @endif>7</option>
-                <option value="12" @if (old('game_pegi_rating') == 12) {{'selected'}} @endif>12</option>
-                <option value="16" @if (old('game_pegi_rating') == 16) {{'selected'}} @endif>16</option>
-                <option value="18" @if (old('game_pegi_rating') == 18) {{'selected'}} @endif>18</option>
-            </select>
-            @error('game_pegi_rating')
-                <div class="invalid-feedback">
-                    {{ $message }}
-                </div>
-            @enderror
-        </div>
+            <div>
+                <label class="text-xs text-slate-400">Image</label>
+                <input type="file" name="game_image" class="input mt-2 @error('game_image') border-rose-500/60 @enderror">
+                @error('game_image')
+                    <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <button type="submit" class="btn btn-warning mt-4">Update game</button>
-    </form>
+            <button type="submit" class="btn btn-primary w-full">Update Game</button>
+        </form>
+    </div>
 @endsection

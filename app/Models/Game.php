@@ -10,7 +10,7 @@ class Game extends Model
     use HasFactory;
 
     public function genre(){
-        return $this->belongsTo(Genre::class, 'game_genre_id', 'id', 'name');
+        return $this->belongsTo(Genre::class, 'game_genre_id', 'id');
     }
 
 

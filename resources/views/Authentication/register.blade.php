@@ -1,128 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.store')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="css/app.css">
-    <title>GameSlot | Register</title>
+@section('title', 'Register | GameStore')
 
-    <style>
-        .button-container button {
-            width: 40%;
-            /* Adjust as needed */
-        }
+@section('content')
+    <div class="mx-auto max-w-md">
+        <div class="card p-8">
+            <h2 class="text-2xl font-semibold text-white">Create account</h2>
+            <p class="text-sm text-slate-400">Join GameStore in minutes.</p>
 
-    </style>
-</head>
-
-<body>
-
-    {{-- Registration form --}}
-    <div class="col-md-3 container d-flex flex-wrap justify-content-center mt-3">
-        <main class="form-signin w-100 m-auto">
-            <form action="/register/post" method="POST" class="flex-wrap">
+            <form action="{{ route('register') }}" method="POST" class="mt-6 space-y-4">
                 @csrf
 
-                <a class="navbar-brand px-2 d-flex justify-content-center text-center" href="/">
-                    <img src="{{asset('storage/images/app_logo.png')}}" width="75" height="75" alt="GameSlot">
-                </a>
-
-                <h1 class="h3 mb-3 fw-normal d-flex justify-content-center text-center mt-3">Register A New Account</h1>
-
-                <div class="form-floating">
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="text"
-                        value="{{old('name')}}" placeholder="Your Name" name="name">
-                    <label for="floatingInput">Full name</label>
+                <div>
+                    <label class="text-xs text-slate-400">Full name</label>
+                    <input type="text" name="name" value="{{ old('name') }}" class="input mt-2 @error('name') border-rose-500/60 @enderror">
                     @error('name')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="form-floating mt-3">
-                    <input type="email" class="form-control @error('email') is-invalid @enderror"
-                        value="{{old('email')}}" id="email" placeholder="name@example.com" name="email">
-                    <label for="floatingInput">Email address</label>
+                <div>
+                    <label class="text-xs text-slate-400">Email</label>
+                    <input type="email" name="email" value="{{ old('email') }}" class="input mt-2 @error('email') border-rose-500/60 @enderror" placeholder="name@example.com">
                     @error('email')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="form-floating mt-3">
-                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
-                        placeholder="Input Your Password" name="password">
-                    <label for="password">Password</label>
+                <div>
+                    <label class="text-xs text-slate-400">Password</label>
+                    <input type="password" name="password" class="input mt-2 @error('password') border-rose-500/60 @enderror" placeholder="Minimum 8 characters">
                     @error('password')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
                 </div>
-                <div class="form-floating mt-3">
-                    <input type="password" class="form-control @error('confirmPassword') is-invalid @enderror"
-                        id="confirmPassword" placeholder="Confirm Your Password" name="confirmPassword">
-                    <label for="floatingPassword">Confirm Password</label>
-                    @error('confirmPassword')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
-                    @enderror
+                <div>
+                    <label class="text-xs text-slate-400">Confirm password</label>
+                    <input type="password" name="password_confirmation" class="input mt-2" placeholder="Repeat password">
                 </div>
-                <div class="form mt-3">
-                    <label>Gender</label>
-                </div>
-                <div class="form-floating">
-                    <div class="form-check">
-                        <input class="form-check-input  @error('gender') is-invalid @enderror" type="radio" value="Male"
-                            name="gender" id="gender">
-                        <label class="form-check-label" for="flexRadioDefault1">
+                <div>
+                    <p class="text-xs text-slate-400">Gender</p>
+                    <div class="mt-2 flex gap-4 text-sm text-slate-300">
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="gender" value="Male" class="h-4 w-4" @if(old('gender') === 'Male') checked @endif>
                             Male
                         </label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input  @error('gender') is-invalid @enderror" type="radio"
-                            value="Female" name="gender" id="gender">
-                        <label class="form-check-label mb-3" for="flexRadioDefault2">
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="gender" value="Female" class="h-4 w-4" @if(old('gender') === 'Female') checked @endif>
                             Female
                         </label>
                     </div>
                     @error('gender')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
                 </div>
                 <div>
-                    <label>Date of Birth</label>
-                    <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror"
-                        name="date_of_birth" value="{{old('date_of_birth')}}" id="">
+                    <label class="text-xs text-slate-400">Date of birth</label>
+                    <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="input mt-2 @error('date_of_birth') border-rose-500/60 @enderror">
                     @error('date_of_birth')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <button class="btn btn-lg btn-primary mt-3" type="submit" style="width: 100%;">Register Account</button>
-
-                <a href="{{ route('landing_page') }}" class="btn btn-lg btn-secondary mt-3" style="width: 100%;">Back to Landing Page</a>
-
-                <p class="mt-3 mb-1 text-muted d-flex flex-wrap justify-content-center">Already have an account?</p>
-                <a href="{{route('login_page')}}" class="d-flex flex-wrap justify-content-center mb-3">Login Here</a>
+                <button class="btn btn-primary w-full" type="submit">Create account</button>
             </form>
-        </main>
+
+            <div class="mt-6 text-center text-xs text-slate-400">
+                Already have an account?
+                <a href="{{ route('login_page') }}" class="text-brand-400 hover:text-brand-300">Login here</a>
+            </div>
+        </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous">
-    </script>
-
-</body>
-
-</html>
+@endsection

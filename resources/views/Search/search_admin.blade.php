@@ -1,31 +1,34 @@
-@extends('Template.template_admin')
+@extends('layouts.store')
 
-@section('title', 'Search | GameSlot')
+@section('title', 'Search | GameStore')
+
+@section('search')
+    <form action="{{ route('search_admin') }}" method="GET" class="flex flex-col gap-4 md:flex-row md:items-center">
+        <input class="input" type="search" name="search_game_name" placeholder="Search games..." value="{{ $search_game_name ?? '' }}">
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+@endsection
 
 @section('content')
-    <header class="d-flex mt-2 justify-content-between">
-        <h2>Search Results</h2>
-    </header>
+    <h2 class="text-2xl font-semibold text-white">Search Results</h2>
+    <p class="text-sm text-slate-400">Results for "{{ $search_game_name ?? '' }}"</p>
 
-    <div class="d-flex flex-row mb-3">
-        @if (count($search_games) < 1)
-            <h2 class="mt-3">Sorry, the product you are looking for is not available</h2>
-        @else
-            <div class="row pt-1">
-                @foreach ($search_games as $sp)
-                    <div class="card mx-2 mt-2 mb-4 px-0" style="width: 15rem;">
-                        <img src="{{asset($sp->game_image)}}" class="card-img-top" width="100px" height="250px">
-                        <div class="card-body">
-                            <h5 class="card-title">{{Str::limit($sp->game_name, 30)}}</h5>
-                            <p class="card-text">${{$sp->game_price}}</p>
-                        </div>
-                    </div>
-                @endforeach
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @forelse ($search_games as $game)
+            <div class="card overflow-hidden">
+                <img src="{{ asset($game->game_image) }}" alt="{{ $game->game_name }}" class="h-48 w-full object-cover" onerror="this.onerror=null;this.src='{{ asset('images/game-placeholder.svg') }}';">
+                <div class="p-5">
+                    <h3 class="text-lg font-semibold text-white">{{ Str::limit($game->game_name, 40) }}</h3>
+                    <p class="mt-2 text-sm text-slate-400">{{ $game->genre->genre_name ?? 'Uncategorized' }}</p>
+                    <p class="mt-4 text-sm text-brand-400">IDR {{ number_format($game->game_price) }}</p>
+                </div>
             </div>
-        @endif
+        @empty
+            <div class="card p-6 text-slate-300">No games found.</div>
+        @endforelse
     </div>
 
-    <div style="margin: 2rem">
-        {{$search_games->links()}}
+    <div class="mt-10">
+        {{ $search_games->links() }}
     </div>
 @endsection

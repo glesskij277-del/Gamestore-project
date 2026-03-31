@@ -2,26 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthenticationController extends Controller
 {
     public function login(Request $request){
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
         $credentials = [
             'email' => $request->email,
             'password' => $request->password
         ];
 
-        if(Auth::attempt($credentials, true) == true){
-            if($request->remember){
-                Cookie::queue('userEmail', "$request->email", 120);
-                Cookie::queue('userPassword', "$request->password", 120);
-            }
+        $remember = $request->boolean('remember');
+
+        if(Auth::attempt($credentials, $remember) == true){
+            $request->session()->regenerate();
             if(Auth::user()->role == 'admin'){
                 return redirect()->route('home_admin');
             }else{
@@ -35,18 +37,18 @@ class AuthenticationController extends Controller
         }
     }
 
-    public function logout(){
+    public function logout(Request $request){
         Auth::logout();
-        Cookie::queue(Cookie::forget('userEmail'));
-        Cookie::queue(Cookie::forget('userPassword'));
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return redirect()->route('home_guest');
     }
 
     public function register_logic(Request $request){
         $request->validate([
             'name' => 'required|min:5',
-            'email' => 'required|email:dns|unique:users',
-            'password' => 'required|',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|min:8|confirmed',
             'gender' => 'required',
             'date_of_birth' => 'required|date_format:Y-m-d|before:-' . 13 . ' years',
         ]);
@@ -61,5 +63,15 @@ class AuthenticationController extends Controller
         ]);
 
         return redirect()->route('login_page')->with('success', 'Registration successful, please log in');
+    }
+
+    public function showLogin()
+    {
+        return view('Authentication.login');
+    }
+
+    public function showRegister()
+    {
+        return view('Authentication.register');
     }
 }

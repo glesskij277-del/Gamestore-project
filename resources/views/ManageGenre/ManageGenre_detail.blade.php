@@ -1,23 +1,27 @@
-@extends('Template.template_manage_genre')
+@extends('layouts.store')
 
-@section('title', 'Genre Detail | GameSlot')
+@section('title', 'Genre Detail | GameStore')
 
 @section('content')
-
-<form action="{{route('manage_genre_update_name', ['id' => $genre->id])}}" method="POST" enctype="multipart/form-data">
-    @method('patch')
-    @csrf
-
-    <div class="mb-3">
-        <label for="" class="form-label">Game Genre<span style="color: red">*</label>
-            <input type="text" value="{{ $genre->genre_name }}" class="form-control @error('genre_name') is-invalid @enderror" id="" name="genre_name">        @error('game_name')
-            <div class="invalid-feedback">
-                {{ $message }}
-            </div>
-        @enderror
+    <div class="mb-6">
+        <a href="{{ route('manage_genre') }}" class="btn btn-secondary">Back</a>
     </div>
-    <button type="submit" class="btn btn-warning mt-4">Update game</button>
 
-</form>
+    <div class="card p-8">
+        <h2 class="text-2xl font-semibold text-white">Update Genre</h2>
+        <form action="{{ route('manage_genre_update_name', ['id' => $genre->id]) }}" method="POST" class="mt-6 space-y-4">
+            @method('patch')
+            @csrf
 
+            <div>
+                <label class="text-xs text-slate-400">Genre Name</label>
+                <input type="text" name="genre_name" value="{{ old('genre_name', $genre->genre_name) }}" class="input mt-2 @error('genre_name') border-rose-500/60 @enderror">
+                @error('genre_name')
+                    <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full">Update Genre</button>
+        </form>
+    </div>
 @endsection

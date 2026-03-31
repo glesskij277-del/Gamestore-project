@@ -1,26 +1,27 @@
-{{-- @dd($genres) --}}
+@extends('layouts.store')
 
-@extends('Template.template_manage_genre')
-
-@section('title', 'Manage Genre | GameSlot')
+@section('title', 'Manage Genres | GameStore')
 
 @section('content')
-
-<h3>Manage Genre</h3>
-<br>
-
-
-<div class="card" style="display: flex; justify-content: center;">
-    <div class="card-header">
-      Game Genre
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold text-white">Manage Genres</h2>
+            <p class="text-sm text-slate-400">Update catalog categories.</p>
+        </div>
     </div>
-    <ul class="list-group list-group-flush">
-        @foreach($genres as $genre)
-        <li class="list-group-item" style="display: flex; justify-content: space-between;">{{ $genre->genre_name }}
-            <a href="{{ route('manage_genre_detail', ['id' => $genre->id]) }}">
-                Edit</a></li>
-            @endforeach
-      </ul>
-  </div>
 
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @forelse ($genres as $genre)
+            <a href="{{ route('manage_genre_detail', ['id' => $genre->id]) }}" class="card p-6 transition hover:border-brand-500/60">
+                <p class="text-xs text-slate-400">Genre</p>
+                <p class="mt-2 text-lg font-semibold text-white">{{ $genre->genre_name }}</p>
+            </a>
+        @empty
+            <div class="card p-6 text-slate-300">No genres found.</div>
+        @endforelse
+    </div>
+
+    <div class="mt-10">
+        {{ $genres->links() }}
+    </div>
 @endsection

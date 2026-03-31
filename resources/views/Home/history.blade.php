@@ -1,70 +1,50 @@
-@extends('Template.template_customer')
+@extends('layouts.store')
 
-@section('title', 'History | GameSlot')
+@section('title', 'Purchase History | GameStore')
 
 @section('content')
-<div class="mt-4">
-    @if ($message = Session::get('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ $message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold text-white">Purchase History</h2>
+            <p class="text-sm text-slate-400">All your completed transactions.</p>
         </div>
-    @endif
-    <div class="d-flex flex-row mb-3 mt-3">
-        @if (count($historyTr) < 1)
-            <div>
-                <h2 class="mt-3">You don't have any transactions yet.</h2>
-                <form action="{{route('home_customer')}}">
-                    <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">See Game(s) to Purchase</button>
-                </form>
-            </div>
-        @else
-            <div class="accordion w-100" id="accordionExample">
-                @foreach ($historyTr as $ht)
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="heading{{$ht->collapse}}">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{$ht->collapse}}" aria-expanded="true" aria-controls="collapse{{$ht->collapse}}">
+    </div>
+
+    @if (count($historyTr) < 1)
+        <div class="card mt-8 p-8 text-center text-slate-300">You don't have any transactions yet.</div>
+    @else
+        <div class="mt-8 space-y-6">
+            @foreach ($historyTr as $ht)
+                <div class="card p-6">
+                    <div class="flex flex-col justify-between gap-3 border-b border-slate-800 pb-4 md:flex-row md:items-center">
+                        <div>
                             @foreach ($ht as $ht1)
-                                <h5>Transaction date and time: {{$ht1->transaction_date_time}}</h5>
+                                <p class="text-sm text-slate-400">Transaction date</p>
+                                <p class="text-lg font-semibold text-white">{{ $ht1->transaction_date_time }}</p>
                                 @break
                             @endforeach
-                        </button>
-                        </h2>
-                        <div id="collapse{{$ht->collapse}}" class="accordion-collapse collapse show" aria-labelledby="heading{{$ht->collapse}}" data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                <div>
-                                    <table class="table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col" style="text-align: center">Game Image</th>
-                                                <th scope="col" style="text-align: center">Game Name</th>
-                                                <th scope="col" style="text-align: center">Quantity</th>
-                                                <th scope="col" style="text-align: center">Sub-Total Price</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($ht as $ht1)
-                                                <tr>
-                                                    <td><a href="{{route('detail_customer', ['id' => $ht1->game->id])}}"><img src="{{asset($ht1->game->game_image)}}" width="150px" height="auto"></a></td>
-                                                    <td><a href="{{route('detail_customer', ['id' => $ht1->game->id])}}" style="text-decoration: none; color: black"><h5>{{$ht1->game->game_name}}</h5></a></td>
-                                                    <td><p style="text-align: center">{{$ht1->qty}}</p></td>
-                                                    <td><p style="text-align: center">${{$ht1->qty * $ht1->game->game_price}}</p></td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                    <div class="flew-row d-flex justify-content-center mb-5">
-                                        <h5 style="margin-right: 50px; font-weight: bold">Total Quantity: {{$ht->totalQty}} Item(s)</h5>
-                                        <h5 style="margin-right: 50px; font-weight: bold">Total Price: ${{$ht->totalPrice}}</h5>
+                        </div>
+                        <div class="flex gap-6 text-sm text-slate-400">
+                            <span>Total Qty: <span class="text-white">{{ $ht->totalQty }}</span></span>
+                            <span>Total: <span class="text-brand-400">IDR {{ number_format($ht->totalPrice) }}</span></span>
+                        </div>
+                    </div>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @foreach ($ht as $ht1)
+                            <div class="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+                                <div class="flex items-center gap-4">
+                                    <img src="{{ asset($ht1->game->game_image) }}" alt="{{ $ht1->game->game_name }}" class="h-16 w-16 rounded-xl object-cover" onerror="this.onerror=null;this.src='{{ asset('images/game-placeholder.svg') }}';">
+                                    <div>
+                                        <p class="text-sm font-semibold text-white">{{ $ht1->game->game_name }}</p>
+                                        <p class="text-xs text-slate-400">Qty {{ $ht1->qty }}</p>
+                                        <p class="text-xs text-brand-400">IDR {{ number_format($ht1->qty * $ht1->game->game_price) }}</p>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        @endforeach
                     </div>
-                @endforeach
-            </div>
-
-        @endif
-    </div>
-</div>
+                </div>
+            @endforeach
+        </div>
+    @endif
 @endsection

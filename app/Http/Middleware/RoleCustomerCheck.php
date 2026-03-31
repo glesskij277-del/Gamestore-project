@@ -17,10 +17,10 @@ class RoleCustomerCheck
      */
     public function handle(Request $request, Closure $next)
     {
-        if(Auth::user()->role == "customer"){
+        if(Auth::check() && Auth::user()->role == "customer"){
             return $next($request);
-        }else{
-            return redirect()->back();
         }
+
+        return redirect()->route('home_guest');
     }
 }

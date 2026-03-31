@@ -1,33 +1,44 @@
-@extends('Template.template_admin')
+@extends('layouts.store')
 
-@section('title', 'Admin Profile | GameSlot')
+@section('title', 'Admin Profile | GameStore')
 
 @section('content')
-    <div class="col-md-5 container d-flex flex-wrap justify-content-center mt-5">
-        <main class="form-signin w-100 m-auto">
-            <form action={{route('login')}} method="POST" class="flex-wrap">
+    <div class="mx-auto max-w-lg">
+        <div class="card p-8">
+            <h2 class="text-2xl font-semibold text-white">My Profile</h2>
+            <p class="text-sm text-slate-400">Update your account information.</p>
+
+            <form action="{{ route('profile_update', ['id' => $profile->id]) }}" method="POST" class="mt-6 space-y-4">
+                @method('patch')
                 @csrf
-                <a class="navbar-brand px-2 d-flex justify-content-center text-center" href="/"><h1>GameSlot</h1></a>
-                <h1 class="h3 mb-3 fw-normal d-flex justify-content-center text-center">My Profile</h1>
 
-                <div class="form-floating">
-                    <input type="text" class="form-control" value="{{$profile->name}}" readonly>
-                    <label for="floatingInput">Name</label>
+                <div>
+                    <label class="text-xs text-slate-400">Name</label>
+                    <input type="text" name="name" value="{{ old('name', $profile->name) }}" class="input mt-2 @error('name') border-rose-500/60 @enderror">
+                    @error('name')
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400">Email</label>
+                    <input type="email" name="email" value="{{ old('email', $profile->email) }}" class="input mt-2 @error('email') border-rose-500/60 @enderror">
+                    @error('email')
+                        <p class="mt-2 text-xs text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label class="text-xs text-slate-400">Gender</label>
+                        <input type="text" value="{{ $profile->gender }}" class="input mt-2" readonly>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400">Date of birth</label>
+                        <input type="text" value="{{ $profile->date_of_birth }}" class="input mt-2" readonly>
+                    </div>
                 </div>
 
-                <div class="form-floating">
-                    <input type="text" class="form-control" value="{{$profile->email}}" readonly>
-                    <label for="floatingInput">Email</label>
-                </div> 
-                <div class="form-floating">
-                    <input type="text" class="form-control" value="{{$profile->gender}}" readonly>
-                    <label for="floatingInput">Gender</label>
-                </div>
-                <div class="form-floating">
-                    <input type="text" class="form-control" value="{{$profile->date_of_birth}}" readonly>
-                    <label for="floatingInput">Date of Birth</label>
-                </div>
+                <button type="submit" class="btn btn-primary w-full">Save profile</button>
             </form>
-        </main>
+        </div>
     </div>
 @endsection

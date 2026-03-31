@@ -1,283 +1,417 @@
+# GameStore
+
 <div align="center">
 
-# 🎮 GameStore
+[![Laravel](https://img.shields.io/badge/Laravel-10-FF2D20?style=flat&logo=laravel&logoColor=white)](https://laravel.com/)
+[![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net/)
+[![Blade](https://img.shields.io/badge/Blade-UI-F7523F?style=flat)](https://laravel.com/docs/blade)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-default-003B57?style=flat&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Vite](https://img.shields.io/badge/Vite-4-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
 
-[![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=flat&logo=laravel)](https://laravel.com)
-[![PHP](https://img.shields.io/badge/PHP-8.1+-777BB4?style=flat&logo=php)](https://www.php.net)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-**A modern, feature-rich online game marketplace built with Laravel**
-
-[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Tech Stack](#-tech-stack) • [Contributing](#-contributing)
+Laravel-приложение для цифрового магазина игр с разделением ролей, корзиной, покупками, историей транзакций и административной панелью.
 
 </div>
 
 ---
 
-## 📖 About
+## О проекте
 
-GameStore is a comprehensive e-commerce platform designed specifically for digital game distribution. Built with Laravel 10, it provides a seamless shopping experience for game enthusiasts while offering robust management tools for administrators. The platform features a clean, intuitive interface and implements role-based access control for enhanced security.
+`GameStore` — это полноценный учебно-практический e-commerce проект на Laravel, в котором реализованы два основных контура:
 
-## ✨ Features
+- витрина магазина для гостей и покупателей;
+- админская зона для управления каталогом и жанрами.
 
-### 🛒 For Customers
+Проект уже включает:
 
--   **Browse Game Catalog** - Explore an extensive collection of games with detailed information
--   **Advanced Search** - Find games quickly using our powerful search functionality
--   **Shopping Cart** - Add multiple games to cart and manage your selections
--   **Secure Checkout** - Complete purchases with a streamlined checkout process
--   **User Profile** - Manage personal information and view purchase history
--   **Guest Access** - Browse the catalog without registration
+- готовую базу данных SQLite;
+- сидеры с демо-данными;
+- адаптивный Blade/Tailwind интерфейс;
+- тестовые аккаунты;
+- покрытие ключевых сценариев feature-тестами;
+- конфигурацию для локального запуска и заготовку под деплой через Vercel.
 
-### 👨‍💼 For Administrators
+По структуре это не просто шаблон Laravel, а собранный storefront с завершёнными пользовательскими сценариями: просмотр каталога, поиск, карточка товара, корзина, покупка, история заказов, профиль, CRUD-операции администратора и статические footer-страницы.
 
--   **Game Management** - Add, update, or remove games from the catalog
--   **Genre Management** - Organize games by categories and manage genre metadata
--   **Product CRUD Operations** - Full control over game inventory
--   **Search & Filter** - Quick access to products through admin search tools
--   **Profile Management** - Update administrator profile information
+---
 
-### 🔒 Security & Access Control
+## Скриншоты
 
--   **Role-Based Authentication** - Separate access levels for Admin and Customer roles
--   **Middleware Protection** - Secure routes with custom middleware
--   **Session Management** - Safe and secure user sessions
+### Лендинг
 
-## 🛠 Tech Stack
+![Landing Page](docs/screenshots/landing-page.png)
 
--   **Backend Framework:** Laravel 10.x
--   **PHP Version:** 8.1+
--   **Database:** PostgreSQL
--   **Frontend Assets:** Vite
--   **Authentication:** Laravel Sanctum
--   **Deployment:** Vercel (Serverless)
+### Галерея интерфейса
 
-## 📋 Prerequisites
+| Экран | Скриншот |
+| --- | --- |
+| Гостевой каталог | ![Guest Catalog](docs/screenshots/catalog-guest.png) |
+| Карточка игры | ![Game Detail](docs/screenshots/game-detail.png) |
+| Карточка игры для покупателя | ![Customer Detail](docs/screenshots/customer-detail.png) |
+| Корзина | ![Customer Cart](docs/screenshots/customer-cart.png) |
+| История покупок | ![Customer History](docs/screenshots/customer-history.png) |
+| Управление играми | ![Admin Manage Games](docs/screenshots/admin-manage-games.png) |
+| Управление жанрами | ![Admin Manage Genres](docs/screenshots/admin-manage-genres.png) |
+| Инфо-страница из footer | ![Footer Page](docs/screenshots/footer-page-about.png) |
 
-Before you begin, ensure you have the following installed:
+---
 
--   PHP >= 8.1
--   Composer
--   PostgreSQL
--   Node.js & NPM
--   Git
+## Ключевые возможности
 
-## 🚀 Installation
+### Для гостя
 
-Follow these steps to set up GameStore on your local machine:
+- просмотр лендинга и каталога без авторизации;
+- поиск игр по названию;
+- просмотр детальной карточки игры;
+- переход к регистрации и входу;
+- доступ к информационным страницам из footer.
 
-### 1. Clone the Repository
+### Для покупателя
+
+- вход в личный аккаунт;
+- просмотр каталога в авторизованном режиме;
+- переход в карточку товара;
+- добавление игры в корзину с указанием количества;
+- удаление товаров из корзины;
+- оформление покупки;
+- просмотр истории транзакций;
+- редактирование собственного профиля.
+
+### Для администратора
+
+- вход в административный контур;
+- просмотр каталога в админском режиме;
+- поиск по каталогу;
+- управление играми: добавление, редактирование, удаление;
+- управление жанрами;
+- редактирование собственного профиля;
+- использование тех же витринных страниц с учётом роли.
+
+### Сервисные возможности
+
+- разграничение прав через middleware `role.admin` и `role.customer`;
+- глобальный layout с динамическими footer-страницами из базы данных;
+- fallback-обложки для товаров, если исходные изображения отсутствуют;
+- готовые сидеры с играми, жанрами, пользователями и статическими страницами;
+- feature-тесты на регистрацию, вход, поиск и покупку.
+
+---
+
+## Что реализовано в коде
+
+### Контроллеры
+
+| Контроллер | Назначение |
+| --- | --- |
+| `GameController` | главная витрина, каталог, поиск, карточка игры |
+| `AuthenticationController` | вход, регистрация, выход |
+| `TransactionsController` | корзина, покупка, история транзакций |
+| `ProfilesController` | профиль пользователя и обновление данных |
+| `AdminsController` | управление играми, жанрами и админский поиск |
+| `GenreController` | просмотр и изменение конкретного жанра |
+
+### Основные сущности
+
+| Модель | Назначение |
+| --- | --- |
+| `User` | пользователи с ролями `admin` и `customer` |
+| `Game` | каталог игр |
+| `Genre` | жанры игр |
+| `Cart` | позиции корзины |
+| `Transaction` | завершённые покупки |
+| `FooterPage` | статические страницы в footer |
+
+### Сценарии приложения
+
+1. Гость открывает `/`, переходит в каталог и ищет игры.
+2. Пользователь регистрируется или входит в систему.
+3. Покупатель открывает карточку товара, добавляет игру в корзину и завершает покупку.
+4. Товары из корзины превращаются в записи `transactions`, а корзина очищается.
+5. Администратор управляет каталогом и жанрами через отдельные экраны.
+6. Footer-страницы подтягиваются глобально в layout через `AppServiceProvider`.
+
+---
+
+## Стек проекта
+
+### Backend
+
+- PHP 8.1+
+- Laravel 10
+- Eloquent ORM
+- Laravel Middleware
+- PHPUnit
+
+### Frontend
+
+- Blade templates
+- Tailwind CSS
+- Vite
+- минимальный клиентский JavaScript через `resources/js/app.js`
+
+### База данных
+
+- SQLite по умолчанию для локального запуска
+- структура таблиц через Laravel migrations
+- сидеры для наполнения демо-данными
+
+### Инфраструктура и деплой
+
+- `php artisan serve` для локальной разработки
+- `vercel.json` + `api/index.php` для serverless-обёртки на Vercel
+- `vite.config.js` для сборки фронтенд-ассетов
+
+---
+
+## Данные по умолчанию
+
+После `php artisan migrate:fresh --seed` проект наполняется демо-данными:
+
+- 35 игр в каталоге;
+- 5 жанров;
+- 2 учётные записи;
+- 3 footer-страницы.
+
+### Тестовые аккаунты
+
+#### Администратор
+
+- Email: `admin@gamestore.com`
+- Password: `admin`
+
+#### Покупатель
+
+- Email: `user@gamestore.com`
+- Password: `user`
+
+---
+
+## Быстрый запуск
+
+### 1. Клонирование
 
 ```bash
-git clone https://github.com/danielwidhiarto/GameStore.git
-cd GameStore
+git clone https://github.com/glesskij277-del/Gamestore-project.git
+cd Gamestore-project
 ```
 
-### 2. Install PHP Dependencies
+### 2. Установка зависимостей
 
 ```bash
 composer install
-```
-
-### 3. Install Node Dependencies
-
-```bash
 npm install
 ```
 
-### 4. Environment Configuration
+### 3. Подготовка окружения
 
 ```bash
-# Copy the example environment file
 cp .env.example .env
-
-# Generate application key
 php artisan key:generate
 ```
 
-### 5. Configure Database
-
-Open `.env` file and update database credentials:
+По умолчанию проект использует SQLite и уже настроен на файл:
 
 ```env
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=gamestore
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
+DB_CONNECTION=sqlite
+DB_DATABASE=database.sqlite
 ```
 
-### 6. Run Migrations
+Фактический путь формируется внутри `config/database.php` как `database/database.sqlite`.
+
+### 4. Миграции и сиды
 
 ```bash
-php artisan migrate
+php artisan migrate:fresh --seed
 ```
 
-### 7. Seed Database (Optional)
+### 5. Символическая ссылка для пользовательских загрузок
 
 ```bash
-# Seed all data (recommended for testing)
-php artisan db:seed
-
-# Or seed specific seeders
-php artisan db:seed --class=GenreSeeder
-php artisan db:seed --class=GameSeeder
-php artisan db:seed --class=UserSeeder
+php artisan storage:link
 ```
 
-### 8. Build Frontend Assets
+Это нужно, если вы будете загружать новые изображения через админскую форму. Для демонстрации проекта уже добавлен fallback-постер, поэтому интерфейс останется корректным даже без исходных картинок из архива.
 
-```bash
-# For development
-npm run dev
-
-# For production
-npm run build
-```
-
-### 9. Start Development Server
+### 6. Локальный запуск
 
 ```bash
 php artisan serve
 ```
 
-### 10. Access the Application
+По умолчанию приложение будет доступно по адресу:
 
-Open your browser and navigate to:
-
-```
-http://localhost:8000
+```text
+http://127.0.0.1:8000
 ```
 
-## 👥 Usage
-
-### Default Credentials (After Seeding)
-
-**Admin Account:**
-
-```
-Email: admin@gamestore.com
-Password: (check UserSeeder)
-```
-
-**Customer Account:**
-
-```
-Email: customer@gamestore.com
-Password: (check UserSeeder)
-```
-
-### Customer Workflow
-
-1. **Register/Login** - Create an account or sign in
-2. **Browse Games** - Explore the game catalog
-3. **Search** - Use the search feature to find specific games
-4. **Add to Cart** - Select games and add them to your shopping cart
-5. **Checkout** - Complete the purchase process
-6. **View Profile** - Access your profile to see purchase history
-
-### Admin Workflow
-
-1. **Login** - Sign in with admin credentials
-2. **Manage Games** - Add, edit, or delete games from the catalog
-3. **Manage Genres** - Create and update game categories
-4. **Search Products** - Quickly find games in the admin panel
-5. **Update Profile** - Maintain admin account information
-
-## 📁 Project Structure
-
-```
-GameStore/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/      # Application controllers
-│   │   └── Middleware/        # Custom middleware
-│   └── Models/                # Eloquent models
-├── database/
-│   ├── migrations/            # Database migrations
-│   └── seeders/               # Database seeders
-├── resources/
-│   ├── views/                 # Blade templates
-│   ├── css/                   # Stylesheets
-│   └── js/                    # JavaScript files
-├── routes/
-│   └── web.php               # Web routes
-└── public/                    # Public assets
-```
-
-## 🔑 Key Routes
-
-| Route                 | Description       | Access   |
-| --------------------- | ----------------- | -------- |
-| `/`                   | Landing page      | Public   |
-| `/gamestore/login`    | Login page        | Public   |
-| `/gamestore/register` | Registration page | Public   |
-| `/home/customer`      | Customer home     | Customer |
-| `/home/admin`         | Admin home        | Admin    |
-| `/cart/view`          | Shopping cart     | Customer |
-| `/managegame`         | Manage games      | Admin    |
-| `/managegenre`        | Manage genres     | Admin    |
-
-## 🧪 Testing
-
-Run the test suite:
+### 7. Работа с фронтендом
 
 ```bash
-# Run all tests
-php artisan test
-
-# Run specific test
-php artisan test --filter TestName
+npm run dev
 ```
 
-## 🤝 Contributing
+или production-сборка:
 
-Contributions are welcome! Here's how you can help:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-    ```bash
-    git checkout -b feature/AmazingFeature
-    ```
-3. **Commit your changes**
-    ```bash
-    git commit -m 'Add some AmazingFeature'
-    ```
-4. **Push to the branch**
-    ```bash
-    git push origin feature/AmazingFeature
-    ```
-5. **Open a Pull Request**
-
-Please ensure your code follows Laravel best practices and includes appropriate tests.
-
-## 🐛 Issues & Support
-
-If you encounter any problems or have questions about GameStore, please:
-
--   Check existing [issues](https://github.com/danielwidhiarto/GameStore/issues)
--   Open a new issue with detailed information
--   Include steps to reproduce any bugs
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Author
-
-**Daniel Widhiarto**
-
--   GitHub: [@danielwidhiarto](https://github.com/danielwidhiarto)
-
-## 🙏 Acknowledgments
-
--   Built with [Laravel](https://laravel.com)
--   Deployed on [Vercel](https://vercel.com)
--   Icons and badges from [Shields.io](https://shields.io)
+```bash
+npm run build
+```
 
 ---
 
-<div align="center">
-Made with ❤️ by Daniel Widhiarto
-</div>
+## Важное замечание по архивам
+
+Если проект был получен не через `git clone`, а через архив или мессенджер, не стоит полагаться на вложенные `node_modules` и `vendor` как на рабочие артефакты среды. На macOS после распаковки могут ломаться executable-биты у нативных модулей Node.js.
+
+Правильный способ подготовки окружения:
+
+```bash
+composer install
+npm install
+```
+
+То есть исходники проекта являются источником истины, а зависимости лучше ставить заново локально.
+
+---
+
+## Маршруты и роли
+
+### Публичные маршруты
+
+| Маршрут | Назначение |
+| --- | --- |
+| `/` | лендинг |
+| `/home` / `/home/guest` | каталог для гостя |
+| `/detail/guest/{id}` | карточка игры для гостя |
+| `/search` | поиск по каталогу |
+| `/login` | вход |
+| `/register` | регистрация |
+| `/page/{slug}` | статические страницы из footer |
+
+### Маршруты покупателя
+
+| Маршрут | Назначение |
+| --- | --- |
+| `/home/customer` | каталог покупателя |
+| `/detail/customer/{id}` | карточка игры |
+| `/cart` | корзина |
+| `/purchase` | оформление покупки |
+| `/history` | история транзакций |
+| `/profile/customer/{id}` | профиль покупателя |
+| `/search/customer` | поиск в авторизованном режиме |
+
+### Маршруты администратора
+
+| Маршрут | Назначение |
+| --- | --- |
+| `/home/admin` | административная витрина |
+| `/managegame` | список игр |
+| `/managegame/add` | добавление игры |
+| `/managegame/{id}/edit` | редактирование игры |
+| `/managegenre` | список жанров |
+| `/managegenre/{id}` | изменение жанра |
+| `/profile/admin/{id}` | профиль администратора |
+| `/search/admin` | поиск в админском режиме |
+
+---
+
+## База данных
+
+Основные таблицы:
+
+- `users`
+- `genres`
+- `games`
+- `carts`
+- `transactions`
+- `footer_pages`
+
+Что важно:
+
+- `games` связана с `genres` через `game_genre_id`;
+- `carts` хранит товары, которые пользователь ещё не купил;
+- `transactions` хранит факт покупки и группируется по `transaction_date_time`;
+- `footer_pages` позволяет редактировать footer-навигацию без правок шаблонов.
+
+---
+
+## Тестирование
+
+В проекте есть feature-тесты на критичные сценарии:
+
+- регистрация;
+- вход пользователя;
+- поиск игр;
+- оформление покупки.
+
+Запуск:
+
+```bash
+php artisan test
+```
+
+Проверка, выполненная при подготовке этого репозитория:
+
+- `php artisan test` — успешно, `6` тестов / `16` assertions;
+- UI проверен вручную в браузере на локальном сервере;
+- сделаны реальные скриншоты страниц из работающего приложения.
+
+---
+
+## Структура проекта
+
+```text
+gamestore/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   ├── Models/
+│   └── Providers/
+├── api/
+│   └── index.php
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   └── database.sqlite
+├── docs/
+│   └── screenshots/
+├── public/
+│   ├── build/
+│   └── images/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+│   └── web.php
+├── tests/
+│   └── Feature/
+├── composer.json
+├── package.json
+├── tailwind.config.js
+├── vite.config.js
+└── vercel.json
+```
+
+---
+
+## Что стоит улучшить дальше
+
+Если развивать проект дальше, логичными следующими шагами будут:
+
+- хранение реальных обложек игр в `storage/app/public/images`;
+- полноценная пагинация и фильтрация по жанрам/цене;
+- подтверждение email и восстановление пароля;
+- CRUD для footer-страниц через админку;
+- переход с demo checkout на интеграцию с реальным платёжным провайдером;
+- расширение тестов для административных сценариев и profile update.
+
+---
+
+## Итог
+
+`GameStore` — хороший пример Laravel-приложения, в котором виден полный путь от маршрутов и middleware до реальных бизнес-сценариев магазина. Репозиторий подходит как:
+
+- учебный проект по Laravel;
+- портфолио-проект с ролями и e-commerce логикой;
+- база для дальнейшего развития в полноценный digital storefront.

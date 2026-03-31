@@ -13,7 +13,7 @@ class TransactionsController extends Controller
 {
     public function cart_view(){
         $user_id = Auth::user()->id;
-        $carts = Cart::where('user_id', '=', "$user_id")->get();
+        $carts = Cart::with('game')->where('user_id', '=', "$user_id")->get();
 
         $totalPrice = 0;
 
@@ -21,13 +21,14 @@ class TransactionsController extends Controller
             $totalPrice += $cp->qty * $cp->game->game_price;
         }
 
-        return view('cart', compact('carts', 'totalPrice'));
+        return view('Home.cart', compact('carts', 'totalPrice'));
     }
 
     public function add_to_cart(Request $request){
 
         $request->validate([
-            'qty' => 'required'
+            'qty' => 'required|integer|min:1',
+            'game_id' => 'required|exists:games,id',
         ]);
 
         $user_id = Auth::user()->id;
@@ -51,23 +52,33 @@ class TransactionsController extends Controller
         $user_id = Auth::user()->id;
         $carts = Cart::where('user_id', '=', "$user_id")->get();
 
-        foreach($carts as $c){
-            DB::table('transactions')->insert([
-                'transaction_user_id' => $c->user_id,
-                'transaction_game_id' => $c->game_id,
-                'qty' => $c->qty,
-                'transaction_date_time' => Carbon::now()
+        if ($carts->isEmpty()) {
+            return redirect()->route('cart_view')->withErrors([
+                'cart' => 'Your cart is empty.',
             ]);
         }
 
-        Cart::where('user_id', '=', "$user_id")->delete();
+        $transactionTime = Carbon::now();
+
+        DB::transaction(function () use ($carts, $transactionTime, $user_id) {
+            foreach($carts as $c){
+                DB::table('transactions')->insert([
+                    'transaction_user_id' => $c->user_id,
+                    'transaction_game_id' => $c->game_id,
+                    'qty' => $c->qty,
+                    'transaction_date_time' => $transactionTime
+                ]);
+            }
+
+            Cart::where('user_id', '=', "$user_id")->delete();
+        });
 
         return redirect()->route('history_index')->with('success', 'Product(s) Purchase Successful');
     }
 
     public function history_index(){
         $user_id = Auth::user()->id;
-        $historyTr = Transaction::where('transaction_user_id', '=', "$user_id")->latest('transaction_date_time')->get()->groupBy('transaction_date_time');
+        $historyTr = Transaction::with('game')->where('transaction_user_id', '=', "$user_id")->latest('transaction_date_time')->get()->groupBy('transaction_date_time');
 
         $collapse = 0;
 
@@ -86,6 +97,6 @@ class TransactionsController extends Controller
 
         // dd($historyTr);
 
-        return view('history', compact('historyTr'));
+        return view('Home.history', compact('historyTr'));
     }
 }

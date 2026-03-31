@@ -6,11 +6,12 @@ use App\Models\Game;
 use App\Models\Genre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminsController extends Controller
 {
     public function game_index(){
-        $games = Game::paginate(10)->withQueryString();
+        $games = Game::with('genre')->paginate(10)->withQueryString();
 
         return view('ManageGame.ManageGame_home', compact('games'));
     }
@@ -21,26 +22,20 @@ class AdminsController extends Controller
     }
 
     public function addGameLogic(Request $request){
-
-        if($request->game_genre_id == "Choose genre"){
-            $request->session()->flash('error', 'Please select a genre');
-            return redirect()->back();
-        }
-
         $request->validate([
             'game_name' => 'required',
             'game_detail' => 'required',
             'game_price' => 'required|integer',
             'game_image' => 'required|mimes:png,jpg,jpeg',
             'game_pegi_rating' => 'required|integer|in:0,3,7,12,16,18',
-            // 'game_genre_id' => 'required:not_in:Choose genre',
+            'game_genre_id' => 'required|exists:genres,id',
         ]);
 
-        $original_name = $request->file('game_image')->getClientOriginalName();
+        $original_name = pathinfo($request->file('game_image')->getClientOriginalName(), PATHINFO_FILENAME);
         $original_ext = $request->file('game_image')->getClientOriginalExtension();
-        $game_image_name = $original_name . time() . '.' . $original_ext;
+        $game_image_name = $original_name . '_' . time() . '.' . $original_ext;
 
-        $request->file('game_image')->storeAs('public/images', $game_image_name);
+        Storage::disk('public')->putFileAs('images', $request->file('game_image'), $game_image_name);
         $game_image = 'storage/images/' . $game_image_name;
 
 
@@ -78,27 +73,21 @@ class AdminsController extends Controller
     }
 
     public function updateGameLogic(Request $request){
-
-        if($request->game_genre_id == "Choose genre"){
-            $request->session()->flash('error', 'Please select a genre');
-            return redirect()->back();
-        }
-
         $request->validate([
             'game_name' => 'required',
             'game_detail' => 'required',
             'game_price' => 'required|integer',
             'game_image' => 'required|mimes:png,jpg,jpeg',
             'game_pegi_rating' => 'required|integer|in:0,3,7,12,16,18',
-            // 'game_genre_id' => 'required:not_in:Choose genre',
+            'game_genre_id' => 'required|exists:genres,id',
         ]);
 
-        $original_name = $request->file('game_image')->getClientOriginalName();
+        $original_name = pathinfo($request->file('game_image')->getClientOriginalName(), PATHINFO_FILENAME);
         $original_ext = $request->file('game_image')->getClientOriginalExtension();
-        $game_image_filename = $original_name . time() . '.' . $original_ext;
+        $game_image_filename = $original_name . '_' . time() . '.' . $original_ext;
 
-        $request->file('game_image')->storeAs('public/mages', $game_image_filename);
-        $game_image = 'storage/mages/' . $game_image_filename;
+        Storage::disk('public')->putFileAs('images', $request->file('game_image'), $game_image_filename);
+        $game_image = 'storage/images/' . $game_image_filename;
 
         DB::table('games')->where('id', '=', $request->id)->update([
             'game_name' => $request->game_name,
@@ -115,7 +104,10 @@ class AdminsController extends Controller
     public function searchManageGames(Request $request){
         $search_game_name = $request->search_game_name;
 
-        $search_games = Game::where('game_name', 'LIKE', "%$search_game_name%")->paginate(10)->withQueryString();
+        $search_games = Game::with('genre')
+            ->where('game_name', 'LIKE', "%$search_game_name%")
+            ->paginate(10)
+            ->withQueryString();
 
         return view('Search.search_manage_game', compact('search_games'));
     }

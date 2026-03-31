@@ -1,82 +1,61 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminsController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\GameController;
-use App\Http\Controllers\GenreController;
 use App\Http\Controllers\ProfilesController;
 use App\Http\Controllers\TransactionsController;
-use App\Http\Middleware\AuthCheck;
-use App\Http\Middleware\RoleCheck;
-use App\Http\Middleware\RoleCustomerCheck;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\GenreController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
+Route::get('/', fn () => view('landingpage'))->name('landing_page');
 
-Route::get('/', function () {
-    return view('/landingpage'); }) -> name('landing_page');
+Route::get('/home', [GameController::class, 'homeIndex'])->name('home');
+Route::get('/home/guest', [GameController::class, 'homeIndex'])->name('home_guest');
+Route::get('/home/customer', [GameController::class, 'homeIndex'])->middleware(['auth', 'role.customer'])->name('home_customer');
+Route::get('/home/admin', [GameController::class, 'homeIndex'])->middleware(['auth', 'role.admin'])->name('home_admin');
 
-//Auth
-Route::get('/gamestore/register', function () {return view('Authentication.register'); }) -> name('register_page');
-Route::get('/gamestore/login', function () {return view('Authentication.login'); }) -> name('login_page');
-// Route::get('/gamestore/guest', function () {return view('Auth.login'); }) -> name('login');
-Route::post('/gamestore/login', [AuthenticationController::class, 'login'])->name('login');
-Route::get('/gamestore/logout', [AuthenticationController::class, 'logout'])->name('logout');
-Route::post('/gamestore/register/', [AuthenticationController::class, 'register_logic'])->name('register_logic');
+Route::get('/detail/guest/{id}', [GameController::class, 'detail'])->name('detail_guest');
+Route::get('/detail/customer/{id}', [GameController::class, 'detail'])->middleware(['auth', 'role.customer'])->name('detail_customer');
+Route::get('/detail/admin/{id}', [GameController::class, 'detail'])->middleware(['auth', 'role.admin'])->name('detail_admin');
 
+Route::match(['GET','POST'], '/search', [GameController::class, 'searchGame'])->name('search_guest');
+Route::match(['GET','POST'], '/search/customer', [GameController::class, 'searchGame'])->middleware(['auth', 'role.customer'])->name('search_customer');
+Route::match(['GET','POST'], '/search/admin', [GameController::class, 'searchGame'])->middleware(['auth', 'role.admin'])->name('search_admin');
 
-//Home
-Route::get('/home/welcome', [GameController::class, 'homeIndex'])->name('home_guest');
-Route::get('/home/customer', [GameController::class, 'homeIndex'])->name('home_customer')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::get('/home/admin', [GameController::class, 'homeIndex'])->name('home_admin')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
+Route::get('/login', [AuthenticationController::class, 'showLogin'])->name('login_page');
+Route::post('/login', [AuthenticationController::class, 'login'])->name('login');
+Route::get('/register', [AuthenticationController::class, 'showRegister'])->name('register_page');
+Route::post('/register', [AuthenticationController::class, 'register_logic'])->name('register');
+Route::post('/logout', [AuthenticationController::class, 'logout'])->middleware('auth')->name('logout');
 
-//Profile
-Route::get('/profile/customer/{id}', [ProfilesController::class, 'myProfile'])->name('profile_customer')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::get('/profile/admin/{id}', [ProfilesController::class, 'updateProfileView'])->name('profile_admin')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::patch('/profile/admin/update/post/{id}', [ProfilesController::class, 'updateProfileLogic'])->name('update_profile_logic')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
+Route::get('/cart', [TransactionsController::class, 'cart_view'])->middleware(['auth', 'role.customer'])->name('cart_view');
+Route::post('/cart', [TransactionsController::class, 'add_to_cart'])->middleware(['auth', 'role.customer'])->name('add_to_cart');
+Route::delete('/cart/{id}', [TransactionsController::class, 'delete_game_in_cart'])->middleware(['auth', 'role.customer'])->name('delete_game_in_cart');
+Route::post('/purchase', [TransactionsController::class, 'purchase'])->middleware(['auth', 'role.customer'])->name('purchase');
+Route::get('/history', [TransactionsController::class, 'history_index'])->middleware(['auth', 'role.customer'])->name('history_index');
 
+Route::get('/profile/admin/{id}', [ProfilesController::class, 'myProfile'])->middleware(['auth', 'role.admin'])->name('profile_admin');
+Route::get('/profile/customer/{id}', [ProfilesController::class, 'myProfile'])->middleware(['auth', 'role.customer'])->name('profile_customer');
+Route::patch('/profile/{id}', [ProfilesController::class, 'updateProfileLogic'])->middleware('auth')->name('profile_update');
 
-//Detail
-Route::get('/detail/{id}', [GameController::class, 'detail'])->name('detail_guest');
-Route::get('/detail/customer/{id}', [GameController::class, 'detail'])->name('detail_customer')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::get('/detail/admin/{id}', [GameController::class, 'detail'])->name('detail_admin')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
+Route::get('/managegame', [AdminsController::class, 'game_index'])->middleware(['auth', 'role.admin'])->name('manage_game');
+Route::get('/managegame/add', [AdminsController::class, 'createGame'])->middleware(['auth', 'role.admin'])->name('manage_game_add_game_view');
+Route::post('/managegame', [AdminsController::class, 'addGameLogic'])->middleware(['auth', 'role.admin'])->name('manage_game_add_game_logic');
+Route::get('/managegame/{id}/edit', [AdminsController::class, 'updateGameView'])->middleware(['auth', 'role.admin'])->name('manage_game_update_view');
+Route::patch('/managegame/{id}', [AdminsController::class, 'updateGameLogic'])->middleware(['auth', 'role.admin'])->name('manage_game_update_logic');
+Route::delete('/managegame/{id}', [AdminsController::class, 'deleteGame'])->middleware(['auth', 'role.admin'])->name('manage_game_delete');
+Route::get('/managegame/search', [AdminsController::class, 'searchManageGames'])->middleware(['auth', 'role.admin'])->name('search_manage_game');
 
+Route::get('/managegenre', [AdminsController::class, 'genre_index'])->middleware(['auth', 'role.admin'])->name('manage_genre');
+Route::get('/managegenre/{id}', [GenreController::class, 'genre_detail'])->middleware(['auth', 'role.admin'])->name('manage_genre_detail');
+Route::patch('/managegenre/{id}', [AdminsController::class, 'updateGenreName'])->middleware(['auth', 'role.admin'])->name('manage_genre_update_name');
 
-//Search
-Route::get('/search', [GameController::class, 'searchGame'])->name('search_guest');
-Route::get('/search/customer', [GameController::class, 'searchGame'])->name('search_customer')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::get('/search/admin', [GameController::class, 'searchGame'])->name('search_admin')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::get('/search/admin/managegame', [AdminsController::class, 'searchManageGames'])->name('search_manage_game')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
+Route::get('/page/{slug}', function ($slug) {
+    $page = \App\Models\FooterPage::query()
+        ->where('slug', $slug)
+        ->where('is_active', true)
+        ->firstOrFail();
 
-
-//Manage Product
-Route::get('/managegame', [AdminsController::class, 'game_index'])->name('manage_game')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::delete('/managegame/delete/{id}', [AdminsController::class, 'deleteGame'])->name('manage_game_delete')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-
-Route::get('/managegame/update/{id}', [AdminsController::class, 'updateGameView'])->name('manage_game_update_view')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::patch('/managegame/update/post/{id}', [AdminsController::class, 'updateGameLogic'])->name('manage_game_update_logic')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-
-Route::get('/managegame/add/form', [AdminsController::class, 'createGame'])->name('manage_game_add_game_view')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::post('/managegame/add/post', [AdminsController::class, 'addGameLogic'])->name('manage_game_add_game_logic')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-
-//Manage Genre
-Route::get('/managegenre', [AdminsController::class, 'genre_index'])->name('manage_genre')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::get('/managegenre/{id}', [GenreController::class, 'genre_detail'])->name('manage_genre_detail')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-Route::patch('/managegenre/update/post/{id}', [AdminsController::class, 'updateGenreName'])->name('manage_genre_update_name')->middleware([AuthCheck::class])->middleware([RoleCheck::class]);
-
-//Transaction Member
-Route::get('/cart/view', [TransactionsController::class, 'cart_view'])->name('cart_view')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::post('/add-to-card/post', [TransactionsController::class, 'add_to_cart'])->name('add_to_cart')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::delete('/cart/delete/{id}', [TransactionsController::class, 'delete_game_in_cart'])->name('delete_game_in_cart')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::post('/cart/transaction/post', [TransactionsController::class, 'purchase'])->name('purchase')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::delete('/cart/delete', [TransactionsController::class, 'delete_cart'])->name('delete_cart')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
-Route::get('/history', [TransactionsController::class, 'history_index'])->name('history_index')->middleware([AuthCheck::class])->middleware([RoleCustomerCheck::class]);
+    return view('store.page', compact('page'));
+})->name('footer_page');

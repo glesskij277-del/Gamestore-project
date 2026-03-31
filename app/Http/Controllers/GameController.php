@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 class GameController extends Controller
 {
     public function homeIndex(){
-        $all_games = Game::paginate(10);
+        $all_games = Game::with('genre')->paginate(10);
 
         if(Auth::check()){
             if(Auth::user()->role == 'admin'){
@@ -23,8 +23,8 @@ class GameController extends Controller
         }
     }
 
-    public function detail(Request $request){
-        $gameDetail = Game::where('id', $request->id)->first();
+    public function detail($id){
+        $gameDetail = Game::with('genre')->findOrFail($id);
 
         if(Auth::check()){
             if(Auth::user()->role == 'admin'){
@@ -40,16 +40,19 @@ class GameController extends Controller
     public function searchGame(Request $request){
         $search_game_name = $request->search_game_name;
 
-        $search_games = Game::where('game_name', 'LIKE', "%$search_game_name%")->paginate(10)->withQueryString();
+        $search_games = Game::with('genre')
+            ->when($search_game_name, fn ($q) => $q->where('game_name', 'LIKE', "%$search_game_name%"))
+            ->paginate(10)
+            ->withQueryString();
 
         if(Auth::check()){
             if(Auth::user()->role == 'admin'){
-                return view('Search.search_admin', compact('search_games'));
+                return view('Search.search_admin', compact('search_games', 'search_game_name'));
             }else{
-                return view('Search.search_customer', compact('search_games'));
+                return view('Search.search_customer', compact('search_games', 'search_game_name'));
             }
         }else{
-            return view('Search.search_guest', compact('search_games'));
+            return view('Search.search_guest', compact('search_games', 'search_game_name'));
         }
     }
 

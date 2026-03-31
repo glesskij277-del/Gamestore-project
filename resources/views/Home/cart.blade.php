@@ -1,58 +1,49 @@
-@extends('Template.template_customer')
+@extends('layouts.store')
 
-@section('title', 'Cart | GameSlot')
+@section('title', 'Cart | GameStore')
 
 @section('content')
-<div class="mt-4">
-    <div class="d-flex flex-row mb-3 mt-3">
-        @if (count($carts) < 1)
-            <div>
-                <h2 class="mt-3">You don't have any items in your cart yet.</h2>
-                <form action="{{route('home_customer')}}">
-                    <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">See game(s) to Purchase</button>
-                </form>
-            </div>
-        @else
-            <div class="w-100">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col" style="text-align: center">game Image</th>
-                            <th scope="col" style="text-align: center">game Name</th>
-                            <th scope="col" style="text-align: center">Quantity</th>
-                            <th scope="col" style="text-align: center">Sub-Total Price</th>
-                            <th scope="col" style="text-align: center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($carts as $c)
-                            <tr>
-                                <td><a href="{{route('detail_customer', ['id' => $c->game->id])}}"><img src="{{asset($c->game->game_image)}}" width="250px" height="auto"></a></td>
-                                <td><a href="{{route('detail_customer', ['id' => $c->game->id])}}" style="text-decoration: none; color: black"><h5>{{$c->game->game_name}}</h5></a></td>
-                                <td><p style="text-align: center">{{$c->qty}}</p></td>
-                                <td><p style="text-align: center">${{$c->qty * $c->game->game_price}}</p></td>
-                                <td>
-                                    <form action="{{route('delete_game_in_cart', ['id' => $c->id])}}" method="POST" class="flew-row d-flex justify-content-center">
-                                        @method('delete')
-                                        @csrf
-                                        <button type="submit" class="btn btn-outline-danger" data-toggle="modal" data-target="#exampleModal"><i class="bi bi-trash3" style="font-size: 18px"></i></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                <div class="flew-row d-flex justify-content-center">
-                    <h5 style="margin-right: 50px; font-weight: bold">Total Price: ${{$totalPrice}}</h5>
-                    <form action="{{route('purchase')}}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Purchase</button>
-                    </form>
-                </div>
-            </div>
-
-        @endif
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold text-white">Your Cart</h2>
+            <p class="text-sm text-slate-400">Review items before checkout.</p>
+        </div>
+        <a href="{{ route('home_customer') }}" class="btn btn-secondary">Continue shopping</a>
     </div>
 
-</div>
+    @if (count($carts) < 1)
+        <div class="card mt-8 p-8 text-center text-slate-300">Your cart is empty.</div>
+    @else
+        <div class="mt-8 space-y-4">
+            @foreach ($carts as $c)
+                <div class="card flex flex-col gap-6 p-6 md:flex-row md:items-center">
+                    <img src="{{ asset($c->game->game_image) }}" alt="{{ $c->game->game_name }}" class="h-24 w-24 rounded-2xl object-cover" onerror="this.onerror=null;this.src='{{ asset('images/game-placeholder.svg') }}';">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-white">{{ $c->game->game_name }}</h3>
+                        <p class="text-sm text-slate-400">Qty: {{ $c->qty }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-slate-400">Subtotal</p>
+                        <p class="text-lg font-semibold text-brand-400">IDR {{ number_format($c->qty * $c->game->game_price) }}</p>
+                    </div>
+                    <form action="{{ route('delete_game_in_cart', ['id' => $c->id]) }}" method="POST">
+                        @method('delete')
+                        @csrf
+                        <button type="submit" class="btn btn-secondary">Remove</button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+
+        <div class="mt-8 flex flex-col items-center justify-between gap-4 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 md:flex-row">
+            <div>
+                <p class="text-sm text-slate-400">Total</p>
+                <p class="text-2xl font-semibold text-white">IDR {{ number_format($totalPrice) }}</p>
+            </div>
+            <form action="{{ route('purchase') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-primary">Complete purchase</button>
+            </form>
+        </div>
+    @endif
 @endsection
